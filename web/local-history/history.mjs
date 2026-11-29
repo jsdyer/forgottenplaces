@@ -1,24 +1,43 @@
 export const normalize = text => String(text || '').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('en-CA');
-export function matches(record,query,kind) {
+export function matches(record,query,kind,location=null) {
   const text=normalize([record.name,record.city,record.province,record.address,record.type,record.description,record.organization,record.erected].filter(Boolean).join(' '));
-  return (!kind || record.kind===kind) && normalize(query).trim().split(/\s+/).filter(Boolean).every(word=>text.includes(word));
+  const inLocation=!location || (normalize(record.city)===normalize(location.city) && normalize(record.province)===normalize(location.province));
+  return inLocation && (!kind || record.kind===kind) && normalize(query).trim().split(/\s+/).filter(Boolean).every(word=>text.includes(word));
+}
+export function relevance(record,query) {
+  const q=normalize(query).trim();if(!q)return 0;
+  const city=normalize(record.city),name=normalize(record.name);
+  if(city===q)return 0;
+  if(name.includes(q))return 1;
+  if(city.includes(q))return 2;
+  return 3;
 }
 if(typeof document!=='undefined'){
-  const form=document.querySelector('#history-form'),query=document.querySelector('#history-query'),kind=document.querySelector('#history-kind'),status=document.querySelector('#history-status'),results=document.querySelector('#history-results');
-  const requested=new URLSearchParams(location.search).get('q');if(requested!==null)query.value=requested;
+  const form=document.querySelector('#history-form'),query=document.querySelector('#history-query'),kind=document.querySelector('#history-kind'),status=document.querySelector('#history-status'),results=document.querySelector('#history-results'),more=document.querySelector('#history-more');
+  const filter=document.querySelector('#community-filter'),filterName=document.querySelector('#community-name'),clearFilter=document.querySelector('#clear-community');
+  const params=new URLSearchParams(location.search);let place=params.get('city')&&params.get('province')?{city:params.get('city'),province:params.get('province')}:null;
+  const requested=params.get('q');if(requested!==null)query.value=requested;else if(place)query.value='';
+  if(place){filter.hidden=false;filterName.textContent=`${place.city}, ${place.province}`;}
+  let limit=25;
   const el=(tag,text)=>{const n=document.createElement(tag);n.textContent=text;return n};
-  const render=records=>{
-    const found=records.filter(r=>matches(r,query.value,kind.value));results.replaceChildren();
-    status.textContent=`${found.length.toLocaleString('en-CA')} matching records${found.length>100?'; showing the first 100. Refine your search.':'.'}`;
-    for(const r of found.slice(0,100)){
+  const render=(records,reset=true)=>{
+    if(reset)limit=25;
+    const found=records.filter(r=>matches(r,query.value,kind.value,place)).sort((a,b)=>relevance(a,query.value)-relevance(b,query.value)||a.name.localeCompare(b.name,'en-CA'));
+    results.replaceChildren();
+    status.textContent=`${found.length.toLocaleString('en-CA')} matching records${found.length>limit?`; showing ${limit}.`:'.'}`;
+    more.hidden=found.length<=limit;
+    for(const r of found.slice(0,limit)){
       const article=el('article','');article.append(el('h3',r.name));article.append(el('p',[r.kind,r.city,r.province].filter(Boolean).join(' · ')));
       const detail=[r.address,r.type,r.erected,r.organization].filter(Boolean).join(' · ');if(detail)article.append(el('p',detail));
-      if(r.description)article.append(el('p',r.description));
+      if(r.description){const summary=r.description.length>340?r.description.slice(0,337).replace(/\s+\S*$/,'')+'…':r.description;article.append(el('p',summary));}
       const a=el('a','Open source record');a.href=r.source_url;article.append(a);results.append(article);
     }
   };
   fetch('../heritage-data/local-history.json').then(response=>{if(!response.ok)throw Error('directory unavailable');return response.json()}).then(data=>{
     form.addEventListener('submit',event=>{event.preventDefault();render(data.records)});
-    kind.addEventListener('change',()=>render(data.records));render(data.records);
+    kind.addEventListener('change',()=>render(data.records));
+    clearFilter.addEventListener('click',()=>{place=null;filter.hidden=true;render(data.records)});
+    more.addEventListener('click',()=>{limit+=25;render(data.records,false)});
+    render(data.records);
   }).catch(()=>{status.textContent='The directory could not be loaded. The saved examples and source links remain available below.'});
 }
