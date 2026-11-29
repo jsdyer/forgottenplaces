@@ -33,7 +33,7 @@ if(typeof document!=='undefined'){
       const a=el('a','Open source record');a.href=r.source_url;article.append(a);results.append(article);
     }
   };
-  fetch('../heritage-data/local-history.json').then(response=>{if(!response.ok)throw Error('directory unavailable');return response.json()}).then(data=>{
+  fetch(form.dataset.source).then(response=>{if(!response.ok)throw Error('directory unavailable');return response.json()}).then(data=>{
     form.addEventListener('submit',event=>{event.preventDefault();render(data.records)});
     kind.addEventListener('change',()=>render(data.records));
     clearFilter.addEventListener('click',()=>{place=null;filter.hidden=true;render(data.records)});

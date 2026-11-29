@@ -21,4 +21,7 @@ class HeritageTests(unittest.TestCase):
             page=(stage/'local-history/index.html').read_text()
             self.assertIn('Halifax Memorial',page)
             self.assertIn('field_memorial_number=12004-008',page)
+            self.assertRegex(page,r'history-[0-9a-f]{12}\.mjs')
+            self.assertRegex(page,r'local-history-[0-9a-f]{12}\.json')
+            self.assertEqual(len(list((stage/'heritage-data').glob('local-history-*.json'))),1)
             ET.parse(stage/'sitemap.xml')
