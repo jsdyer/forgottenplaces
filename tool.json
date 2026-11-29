@@ -1,7 +1,7 @@
 {
   "id": "forgottenplaces",
   "title": "Forgotten Places",
-  "description": "Explore sites in Canada’s historic places register.",
+  "description": "Explore Canada’s historic places, military memorials and community-curated historical plaques.",
   "category": "places",
   "tags": [
     "heritage",
@@ -18,7 +18,11 @@
   "access": "browser",
   "data_info": {
     "mode": "snapshot",
-    "detail": "Parks Canada’s register supplies the records of federally designated heritage places.",
-    "cadence": "Weekly"
+    "detail": "Parks Canada federal heritage records, plus separately dated Veterans Affairs military memorials and Open Plaques Canadian records.",
+    "cadence": "Weekly federal register rebuild; memorial and plaque snapshots refreshed manually"
+  },
+  "result_directory": {
+    "path": "local-history/",
+    "title": "Canadian memorials and plaques by community"
   }
 }

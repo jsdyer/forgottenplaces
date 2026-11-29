@@ -1,0 +1,24 @@
+import json,sys,tempfile,unittest,xml.etree.ElementTree as ET
+from pathlib import Path
+ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT/'scripts'))
+from refresh_heritage import clean
+from heritage_pages import build_heritage
+
+class HeritageTests(unittest.TestCase):
+    def test_spreadsheet_text_is_safe_and_excel_breaks_are_normalized(self):
+        self.assertEqual(clean('<p>First_x000D_ second<br>third</p>'),'First second third')
+        self.assertEqual(clean('Email hello@example.com'),'Email [contact omitted]')
+    def test_source_data_and_community_sitemap(self):
+        snapshot=json.loads((ROOT/'web/heritage-data/local-history.json').read_text())
+        self.assertEqual(sum(r['kind']=='Military memorial' for r in snapshot['records']),8157)
+        self.assertEqual(sum(r['kind']=='Historical plaque' for r in snapshot['records']),718)
+        self.assertNotIn('photo_credit_email',json.dumps(snapshot))
+        with tempfile.TemporaryDirectory() as temp:
+            stage=Path(temp);(stage/'local-history').mkdir()
+            build_heritage(ROOT,stage)
+            sitemap=(stage/'sitemap.xml').read_text()
+            self.assertIn('/communities/halifax-nova-scotia-',sitemap)
+            page=(stage/'local-history/index.html').read_text()
+            self.assertIn('Halifax Memorial',page)
+            self.assertIn('field_memorial_number=12004-008',page)
+            ET.parse(stage/'sitemap.xml')

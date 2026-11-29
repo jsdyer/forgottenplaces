@@ -2,6 +2,7 @@
 
 <!-- coolcode:guide -->
 Search a locality or choose a theme, then open the original designation and its historical description. Theme matches describe archive wording and do not establish current abandonment, access permission or a site’s physical condition.
+Search the separate memorials and plaques directory by community; each result identifies its own source.
 <!-- /coolcode:guide -->
 
 A browser-only CoolCode atlas of federal historic places drawn from the Canadian Register of Historic Places. Explore the country by province or territory, narrow by locality and designation, search English and French place names, or start with a theme such as defence installations, mills and mines, or historic settlements. Open a record for its description, heritage value, character-defining elements, and original government links.
@@ -71,3 +72,7 @@ The build emits a descriptive page title, canonical URL, social preview metadata
 static `WebApplication` JSON-LD for the free browser tool. The visible application
 name stays unchanged. Edit the search title in `web/index.html`; application details
 come from `tool.json`. No ratings or reviews are invented.
+
+## Memorials and plaques
+
+The [local history directory](https://coolcode.ca/forgottenplaces/local-history/) combines a manually captured snapshot of Veterans Affairs Canada’s [National Inventory of Canadian Military Memorials](https://open.canada.ca/data/en/dataset/f62a5118-5f75-4166-9fd9-fff99b3f177c) with Canadian records from [Open Plaques](https://openplaques.org/). The public inventory supplies the memorial details under the Open Government Licence – Canada; Open Plaques community data is under PDDL 1.0. The sources remain separate and records are not deduplicated. Plaque inscription fields, photographs and contributor contact fields are not imported. Community summary pages contain selected records, not claims of complete local coverage. Source retrieval timestamps and SHA-256 hashes are in the snapshot. To refresh the memorial source separately from the weekly federal-register workflow, run `python3 scripts/refresh_heritage.py`, review the changes and commit the new snapshot. The Open Plaques download in the script is a date-stamped November 15, 2026 snapshot; check for a newer upstream snapshot and update its URL before claiming refreshed plaque data.
