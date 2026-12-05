@@ -31,13 +31,22 @@
           <a class="button light" href="#nearby">Find nearby sites and wrecks <span aria-hidden="true">↓</span></a>
           <a class="button light" href="./local-history/">Search memorials and plaques →</a></div>
         </div>
-        <aside class="map-card" aria-labelledby="map-heading">
+        <aside class="map-card" id="atlas-map" aria-labelledby="map-heading" tabindex="-1">
           <div class="map-top">
             <div><p class="eyebrow">GEOGRAPHIC INDEX</p><h2 id="map-heading">Explore by region</h2></div>
             <button id="map-reset" class="map-button" type="button" hidden>All Canada</button>
           </div>
-          <svg id="map" role="group" aria-labelledby="map-heading" viewBox="0 0 720 400"></svg>
+          <svg id="map" role="group" tabindex="0" aria-labelledby="map-heading" aria-describedby="map-note" viewBox="0 0 720 400"></svg>
+          <div id="map-controls" class="map-controls" role="group" aria-label="Atlas map zoom" hidden>
+            <button id="map-out" class="map-button" type="button" aria-label="Zoom out">−</button>
+            <button id="map-in" class="map-button" type="button" aria-label="Zoom in">+</button>
+            <button id="map-fit" class="map-button" type="button">Reset zoom</button>
+          </div>
           <p id="map-note">Choose a province or territory to filter the records.</p>
+          <div id="map-feature" class="map-feature" hidden>
+            <p id="map-selection" role="status"></p>
+            <div id="map-links" class="map-links"></div>
+          </div>
         </aside>
       </div>
     </section>
@@ -85,7 +94,7 @@
             <p class="eyebrow">SOURCE NOTES</p>
             <h2>About the register</h2>
             <p>The Parks Canada extract covers federal heritage designations. The broader historical register also included provincial, territorial and municipal listings.</p>
-            <p>The register is archived. Confirm a place's current condition, designation and public access with the responsible authority.</p>
+            <p>The register is archived. Atlas pins match the published Parks Canada map by place name and province. Other entries can still be searched by their recorded locality or address. Confirm a place's condition, designation and public access with the responsible authority.</p>
             <dl id="data-details"></dl>
             <a href="https://open.canada.ca/data/en/dataset/e9385d68-ce65-46fa-a9fc-1b1f377f3f5d" target="_blank" rel="noopener noreferrer">Official dataset ↗</a>
             <a href="https://www.parks.canada.ca/culture/adpf-dfhd" target="_blank" rel="noopener noreferrer">Current federal directory ↗</a>

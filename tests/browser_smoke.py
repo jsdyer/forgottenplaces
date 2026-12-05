@@ -2,7 +2,7 @@
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-import json, re, shutil, tempfile, threading
+import json, os, re, shutil, tempfile, threading
 from datetime import datetime, timedelta, timezone
 from playwright.sync_api import sync_playwright, expect
 ROOT=Path(__file__).resolve().parents[1]
@@ -18,7 +18,7 @@ def main():
         threading.Thread(target=server.serve_forever,daemon=True).start()
         try:
             with sync_playwright() as p:
-                browser=p.chromium.launch()
+                browser=p.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH'))
                 page=browser.new_page(viewport={'width':1280,'height':900})
                 errors=[];failed=[]
                 page.on('pageerror',lambda error:errors.append(str(error)))
@@ -29,10 +29,38 @@ def main():
                 assert response.ok
                 expect(page.locator('h1')).to_be_visible()
                 expect(page.locator('#records article').first).to_be_visible()
+                expect(page.locator('#map-note')).to_contain_text('1 of 101 matches have Parks Canada pins')
+                national = page.locator('#map').get_attribute('viewBox')
+                page.locator('#map .province').filter(has=page.locator('title', has_text='Nova Scotia')).focus()
+                page.keyboard.press('Enter')
+                expect(page.locator('#province')).to_have_value('NS')
+                province = page.locator('#map').get_attribute('viewBox')
+                assert float(province.split()[2]) < float(national.split()[2])
+                page.get_by_role('button', name='Zoom in', exact=True).click()
+                zoomed = page.locator('#map').get_attribute('viewBox')
+                assert float(zoomed.split()[2]) < float(province.split()[2])
+                page.locator('#map').focus()
+                page.keyboard.press('ArrowRight')
+                assert page.locator('#map').get_attribute('viewBox') != zoomed
+                page.get_by_role('button', name='Reset zoom').click()
+                expect(page.locator('#map')).to_have_attribute('viewBox', province)
+                page.get_by_role('button', name='Show Halifax Citadel on atlas map').click()
+                expect(page.locator('#map-selection')).to_have_text('Halifax Citadel')
+                expect(page.locator('#map .site-pin.selected')).to_have_count(1)
+                expect(page.get_by_role('link', name='Detailed map ↗')).to_have_attribute('href', re.compile(r'^https://www\.openstreetmap\.org/\?mlat='))
+                expect(page).to_have_url(re.compile(r'[?&]mapPlace=999#atlas-map$'))
+                page.reload(wait_until='domcontentloaded')
+                expect(page.locator('#map-selection')).to_have_text('Halifax Citadel')
+                page.get_by_role('button', name='Read record').click()
+                expect(page.locator('#detail-title')).to_have_text('Halifax Citadel')
+                page.keyboard.press('Escape')
+                page.get_by_role('button', name='All Canada').click()
                 page.locator('#query').fill('No matching fixture')
                 expect(page.locator('#records article')).to_have_count(0)
                 page.locator('#query').fill('Test heritage')
                 expect(page.locator('#records article').first).to_be_visible()
+                expect(page.locator('#map-note')).to_contain_text('0 of 100 matches have Parks Canada pins')
+                expect(page.locator('#records .record-map')).to_have_count(0)
                 for width,height in [(1280,900),(390,844),(320,700)]:
                     page.set_viewport_size({'width':width,'height':height})
                     assert page.evaluate('document.documentElement.scrollWidth <= window.innerWidth'), f'horizontal overflow at {width}px: ' + str(page.evaluate("[...document.querySelectorAll('body *')].filter(el => el.getBoundingClientRect().right > innerWidth + 1).map(el => [el.tagName,el.id,el.className,Math.round(el.getBoundingClientRect().width)]).slice(0,20)"))

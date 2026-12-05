@@ -17,6 +17,8 @@ let meta;
 let records = [];
 let matches = [];
 let map;
+let locations;
+let mapPoint = "";
 let theme = "";
 let page = 0;
 let activeRecord = "";
@@ -75,6 +77,44 @@ function mapSearch(record) {
   return `https://www.google.com/maps/search/?${new URLSearchParams({ api: 1, query: place + ", Canada" })}`;
 }
 
+async function loadLocations() {
+  const index = await readJson("data/nearby.json");
+  if (!Array.isArray(index.rows) || index.rows.length !== index.meta?.mapped || !index.rows.every(row =>
+    Array.isArray(row.point) && row.point.length === 2 && row.point.every(Number.isFinite))) {
+    throw new Error("The Parks Canada point index is incomplete.");
+  }
+  return new Map(index.rows.map(row => [row.id, row]));
+}
+
+function locateOnMap(point, navigate = true) {
+  if (!map || !matches.some(row => row.id === point.id)) return;
+  const record = lookup.get(point.id);
+  mapPoint = point.id;
+  map.focus(point);
+  $("map-selection").textContent = point.name;
+  const [lon, lat] = point.point;
+  $("map-links").replaceChildren(
+    button("Read record", () => openRecord(record)),
+    link("Parks Canada location ↗", point.locationSource),
+    link("Detailed map ↗", `https://www.openstreetmap.org/?mlat=${lat}&mlon=${lon}#map=15/${lat}/${lon}`),
+  );
+  $("map-feature").hidden = false;
+  if (navigate) {
+    if ($("details").open) $("details").close();
+    syncUrl("atlas-map");
+    $("atlas-map").focus({ preventScroll: true });
+    $("atlas-map").scrollIntoView({ block: "start" });
+  }
+}
+
+function locateButton(record) {
+  const point = map && locations?.get(record.id);
+  if (!point) return null;
+  const action = button("Show on atlas map", () => locateOnMap(point), "button quiet record-map");
+  action.setAttribute("aria-label", `Show ${record.name} on atlas map`);
+  return action;
+}
+
 function detailData(record) {
   if (!detailsCache.has(record.shard)) {
     detailsCache.set(record.shard, readJson(`data/detail-${record.shard}.json.gz`).catch(error => {
@@ -107,11 +147,14 @@ async function openRecord(record) {
   const website = link("Official register entry ↗", official(record));
   website.className = "button";
   const actions = [website, link("French entry ↗", official(record, "fr"))];
+  const locate = locateButton(record);
+  if (locate && matches.some(row => row.id === record.id)) actions.push(locate);
   const mapUrl = mapSearch(record);
   if (mapUrl) actions.push(link("Search address on map ↗", mapUrl));
   actions.push(button("Copy record link", async () => {
     const url = new URL(location.href);
     url.searchParams.set("place", record.id);
+    url.searchParams.delete("mapPlace");
     url.hash = "";
     const note = $("detail-copy");
     try {
@@ -137,6 +180,7 @@ async function openRecord(record) {
     const content = [];
     const facts = definitionList([
       ["Recorded address", address(record)], ["French name", detail.nameFr],
+      ["Atlas map", locations && !locations.has(record.id) ? "No matched Parks Canada point" : ""],
       ["Other names", detail.otherNames], ["Recognition date", detail.recognitionDate],
       ["Historical dates", [detail.historicFrom, detail.historicTo !== detail.historicFrom ? detail.historicTo : ""].filter(Boolean).join("–")],
       ["Authority", detail.authority], ["Recognition statute", detail.statute], ["Recorded uses", detail.function],
@@ -212,6 +256,8 @@ function renderCard(record, words) {
   if (theme && record.evidence[theme]) {
     card.append(node("p", `Theme match in source: “${record.evidence[theme]}”`, "evidence"));
   }
+  const locate = locateButton(record);
+  if (locate) card.append(locate);
   return card;
 }
 
@@ -222,13 +268,16 @@ function getParams() {
   };
 }
 
-function syncUrl() {
+function syncUrl(anchor) {
   const url = new URL(location.href);
   const params = getParams();
   for (const [key, val] of Object.entries({ ...params, theme })) {
     if (val && !(key === "sort" && val === "relevance")) url.searchParams.set(key, val);
     else url.searchParams.delete(key);
   }
+  if (mapPoint) url.searchParams.set("mapPlace", mapPoint);
+  else url.searchParams.delete("mapPlace");
+  if (anchor) url.hash = anchor;
   history.replaceState(null, "", url);
 }
 
@@ -277,19 +326,24 @@ function render() {
   for (const chip of $("themes").children) {
     chip.setAttribute("aria-pressed", String(chip.dataset.theme === theme));
   }
-  $("map-heading").textContent = province ? meta.provinces[province] : "Explore by region";
+  $("map-heading").textContent = province ? meta.provinces[province] : "Historic places map";
   if (map) {
-    map.update(regionCounts, province);
-    $("map-note").textContent = province
-      ? `${number.format(regionCounts[province] || 0)} regional matches · Choose another region to switch.`
-      : "Select a province or territory. Shading shows matching records by region.";
+    const points = locations ? matches.map(record => locations.get(record.id)).filter(Boolean) : [];
+    if (mapPoint && !points.some(point => point.id === mapPoint)) {
+      mapPoint = "";
+      $("map-feature").hidden = true;
+    }
+    map.update(regionCounts, province, points, mapPoint);
+    $("map-note").textContent = locations
+      ? `${number.format(points.length)} of ${number.format(matches.length)} matches have Parks Canada pins. Select a region to zoom or choose a pin. Use the arrow keys to pan when the map has focus.`
+      : "Parks Canada pins are unavailable. Choose a province or territory to zoom and filter the register.";
   }
 }
 
 function apply() {
   page = 0;
-  syncUrl();
   render();
+  syncUrl();
 }
 
 function addOption(id, text, value) {
@@ -358,7 +412,15 @@ for (const [id, direction] of [["prev", -1], ["next", 1]]) {
 }
 
 try {
-  [meta, records] = await Promise.all([readJson("data/manifest.json"), readJson("data/places.json.gz")]);
+  [meta, records, locations, map] = await Promise.all([
+    readJson("data/manifest.json"), readJson("data/places.json.gz"), loadLocations().catch(() => null),
+    loadMap($("map"), code => {
+      if (!meta) return;
+      setProvince($("province").value === code ? "" : code);
+      apply();
+    }, locateOnMap, { group: $("map-controls"), in: $("map-in"), out: $("map-out"), reset: $("map-fit") })
+      .catch(() => null),
+  ]);
   if (!Array.isArray(records) || records.length !== meta.count || !records.length) throw new Error("The search data is incomplete.");
   for (const record of records) {
     record.normalName = normal(record.name);
@@ -374,14 +436,11 @@ try {
   restoreFilters();
   buildDiscovery();
   render();
+  if (!map) $("map-note").textContent = "Map unavailable. Use the Province or territory filter to browse by region.";
+  const point = locations?.get(initialState.get("mapPlace"));
+  if (point) locateOnMap(point, false);
   const requested = lookup.get(initialState.get("place"));
-  if (requested) openRecord(requested);
-  loadMap($("map"), code => {
-    setProvince($("province").value === code ? "" : code);
-    apply();
-  }).then(loaded => { map = loaded; render(); }).catch(() => {
-    $("map-note").textContent = "Map unavailable. Use the Province or territory filter to browse by region.";
-  });
+  if (requested && !mapPoint) openRecord(requested);
 } catch (error) {
   failed = true;
   $("count").textContent = "Search data could not be loaded.";

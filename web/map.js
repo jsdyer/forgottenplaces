@@ -39,7 +39,26 @@ function mapBounds(features) {
   return [Math.min(...xs) - 14, Math.min(...ys) - 12, Math.max(...xs) - Math.min(...xs) + 28, Math.max(...ys) - Math.min(...ys) + 24];
 }
 
-export async function loadMap(svg, onChoose) {
+function centeredBox([x, y], width, ratio) {
+  const height = width / ratio;
+  return [x - width / 2, y - height / 2, width, height];
+}
+
+function center([x, y, width, height]) {
+  return [x + width / 2, y + height / 2];
+}
+
+function activate(element, action) {
+  element.addEventListener("click", action);
+  element.addEventListener("keydown", event => {
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      action();
+    }
+  });
+}
+
+export async function loadMap(svg, onChoose, onPoint, controls) {
   const read = async name => {
     const response = await fetch(new URL(name, import.meta.url));
     if (!response.ok) throw new Error(name + " is unavailable");
@@ -50,7 +69,76 @@ export async function loadMap(svg, onChoose) {
   ]);
   const provinces = provinceData.features;
   const paths = new Map();
-  svg.setAttribute("viewBox", mapBounds(provinces).join(" "));
+  const canada = mapBounds(provinces);
+  const ratio = canada[2] / canada[3];
+  const minWidth = 5;
+  const pinLayer = svgElement("g", { class: "map-pins" });
+  const labelLayer = svgElement("g", { "aria-hidden": true });
+  let view = canada;
+  let region = "";
+  let active = "";
+  let pins = [];
+
+  function setView(box) {
+    view = box;
+    const [x, y, width, height] = view;
+    svg.setAttribute("viewBox", view.join(" "));
+    controls.in.disabled = width <= minWidth + .01;
+    controls.out.disabled = width >= canada[2] - .01;
+    labelLayer.toggleAttribute("hidden", width < canada[2] / 3);
+    for (const pin of pins) {
+      const [px, py] = pin.position;
+      pin.group.toggleAttribute("hidden", px < x || px > x + width || py < y || py > y + height);
+      pin.dot.setAttribute("r", width * .010);
+      pin.hit.setAttribute("r", width * .036);
+    }
+  }
+
+  function resetView() {
+    const bounds = paths.get(region)?.bounds;
+    if (!bounds) return setView(canada);
+    return setView(centeredBox(center(bounds), Math.min(canada[2], Math.max(bounds[2], bounds[3] * ratio)), ratio));
+  }
+
+  function zoom(factor) {
+    const width = Math.max(minWidth, Math.min(canada[2], view[2] * factor));
+    setView(width === canada[2] ? canada : centeredBox(center(view), width, ratio));
+  }
+
+  controls.in.addEventListener("click", () => zoom(.57));
+  controls.out.addEventListener("click", () => zoom(1 / .57));
+  controls.reset.addEventListener("click", resetView);
+  controls.group.hidden = false;
+  let pan;
+  svg.addEventListener("pointerdown", event => {
+    const scale = svg.getScreenCTM()?.a;
+    if (!event.isPrimary || event.button !== 0 || !(scale > 0)) return;
+    pan = { id: event.pointerId, x: event.clientX, y: event.clientY, view, scale };
+  });
+  svg.addEventListener("pointermove", event => {
+    if (!pan || pan.id !== event.pointerId) return;
+    const dx = event.clientX - pan.x;
+    const dy = event.clientY - pan.y;
+    if (!svg.hasPointerCapture(pan.id)) {
+      if (Math.hypot(dx, dy) < 6) return;
+      svg.setPointerCapture(pan.id);
+    }
+    const [x, y, width, height] = pan.view;
+    setView([x - dx / pan.scale, y - dy / pan.scale, width, height]);
+  });
+  for (const type of ["pointerup", "pointercancel", "pointerleave"]) {
+    svg.addEventListener(type, event => {
+      if (pan?.id === event.pointerId && (type !== "pointerleave" || !svg.hasPointerCapture(pan.id))) pan = null;
+    });
+  }
+  svg.addEventListener("keydown", event => {
+    const moves = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
+    if (event.target !== svg || !Object.hasOwn(moves, event.key)) return;
+    event.preventDefault();
+    const [dx, dy] = moves[event.key];
+    setView([view[0] + dx * view[2] / 5, view[1] + dy * view[3] / 5, view[2], view[3]]);
+  });
+
   for (const feature of contextData.features) {
     svg.append(svgElement("path", { d: pathData(feature.geometry), class: "context-path", "aria-hidden": true }));
   }
@@ -62,23 +150,25 @@ export async function loadMap(svg, onChoose) {
     title.textContent = name;
     path.append(title);
     svg.append(path);
-    path.addEventListener("click", () => onChoose(code));
-    path.addEventListener("keydown", event => {
-      if (event.key === "Enter" || event.key === " ") {
-        event.preventDefault();
-        onChoose(code);
-      }
-    });
-    paths.set(code, { path, title, name });
+    activate(path, () => onChoose(code));
+    paths.set(code, { path, title, name, bounds: mapBounds([feature]) });
   }
   for (const [code, position] of Object.entries(labels)) {
     const [x, y] = project(position);
     const label = svgElement("text", { x, y, class: "region-label", "aria-hidden": true });
     label.textContent = code;
-    svg.append(label);
+    labelLayer.append(label);
   }
+  svg.append(labelLayer, pinLayer);
+  setView(canada);
   return {
-    update(counts, selected) {
+    focus(point) {
+      active = point.id;
+      for (const pin of pins) pin.group.classList.toggle("selected", pin.id === active);
+      setView(centeredBox(project(point.point), Math.min(view[2], 15), ratio));
+    },
+    update(counts, selected, points, selectedPoint) {
+      active = selectedPoint;
       const max = Math.max(1, ...Object.values(counts));
       for (const [code, { path, title, name }] of paths) {
         const count = counts[code] || 0;
@@ -90,6 +180,26 @@ export async function loadMap(svg, onChoose) {
         path.setAttribute("aria-pressed", String(selected === code));
         path.setAttribute("aria-label", text);
         title.textContent = text;
+      }
+      pins = points.map(row => {
+        const position = project(row.point);
+        const [cx, cy] = position;
+        const group = svgElement("g", { class: "site-pin", role: "button", tabindex: 0, "aria-label": `Locate ${row.name}` });
+        group.classList.toggle("selected", row.id === active);
+        const title = svgElement("title", {});
+        title.textContent = row.name;
+        const hit = svgElement("circle", { cx, cy, class: "site-hit", "aria-hidden": true });
+        const dot = svgElement("circle", { cx, cy, class: "site-dot", "aria-hidden": true });
+        group.append(title, hit, dot);
+        activate(group, () => onPoint(row));
+        return { id: row.id, group, dot, hit, position };
+      });
+      pinLayer.replaceChildren(...pins.map(pin => pin.group));
+      if (selected !== region) {
+        region = selected;
+        resetView();
+      } else {
+        setView(view);
       }
     },
   };

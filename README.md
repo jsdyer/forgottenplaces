@@ -2,12 +2,15 @@
 
 <!-- coolcode:guide -->
 Search a locality or choose a theme, then open the original designation and its historical description. Theme matches describe archive wording and do not establish current abandonment, access permission or a site’s physical condition.
+Select British Columbia to zoom the atlas, or select Show on atlas map for Fort Langley National Historic Site. Pins represent records matched to published Parks Canada coordinates, and the map shows how many of the current results have a match.
 Search the separate memorials and plaques directory by community; each result identifies its own source.
 <!-- /coolcode:guide -->
 
 A browser-only CoolCode atlas of federal historic places drawn from the Canadian Register of Historic Places. Explore the country by province or territory, narrow by locality and designation, search English and French place names, or start with a theme such as defence installations, mills and mines, or historic settlements. Open a record for its description, heritage value, character-defining elements, and original government links.
 
-The **atlas uses the federal-designation extract**, not a complete list of Canadian heritage sites. The map groups records by their province or territory. The workbook has no coordinates, so the map shows regional distributions and never guesses an individual site's location. A record's map-search link uses the address or locality reported by the register.
+The atlas uses Parks Canada's federal-designation extract. Select a province or territory to filter and zoom. Search, locality, designation and theme filters also narrow the visible pins. Select a pin or use **Show on atlas map** on a matched record to centre it and reveal the record, Parks Canada location page and a detailed OpenStreetMap link. Use the `+` and `−` controls to change scale, drag to pan, or focus the map and use the arrow keys. The atlas URL retains the filters and selected pin.
+
+The register workbook has no coordinates. The map uses only records matched to official Parks Canada points, as described below, and summarizes that coverage for the current filters. A record's Google Maps search uses its name, address or locality as reported by the register. The atlas uses generalized Natural Earth geography. The OpenStreetMap link opens the published point using a detailed basemap.
 
 Themes describe wording in the archive. They include evidence such as “company town,” “military,” and “archaeological remains.” A theme match does not establish present-day abandonment, physical condition, ownership, or permission to visit.
 
