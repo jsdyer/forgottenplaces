@@ -15,15 +15,31 @@ def slug(value):
     return re.sub(r'[^a-z0-9]+','-',ascii_name).strip('-') or 'community'
 
 def page(title,description,body,canonical,prefix):
-    return f'''<!doctype html><html lang="en-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{escape(title)} · Forgotten Places</title><meta name="description" content="{escape(description,quote=True)}"><link rel="canonical" href="{canonical}"><link rel="stylesheet" href="{prefix}local-history/history.css"><script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script></head><body data-tool-id="forgottenplaces"><header><a href="https://coolcode.ca/">CoolCode.ca</a><a href="{prefix}">Forgotten Places</a><a href="{prefix}local-history/">Memorials and plaques</a></header><main>{body}</main></body></html>'''
+    return f'''<!doctype html><html lang="en-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{escape(title)} · Forgotten Places</title><meta name="description" content="{escape(description,quote=True)}"><meta property="og:title" content="{escape(title)}"><meta property="og:description" content="{escape(description,quote=True)}"><meta property="og:url" content="{canonical}"><meta property="og:type" content="article"><link rel="icon" href="{prefix}local-history/plaque.svg"><link rel="canonical" href="{canonical}"><link rel="stylesheet" href="{prefix}local-history/history.css"><script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script></head><body data-tool-id="forgottenplaces"><header><a href="https://coolcode.ca/">CoolCode.ca</a><a href="{prefix}">Forgotten Places</a><a href="{prefix}local-history/">Memorials and plaques</a></header><main>{body}</main></body></html>'''
 
-def card(record):
+def card(record, anchored=False):
     name=escape(record['name']);kind=escape(record['kind']);location=', '.join(escape(x) for x in [record.get('city'),record.get('province')] if x)
     detail=' · '.join(escape(x) for x in [record.get('address'),record.get('type'),record.get('erected')] if x)
     description=record.get('description','')
-    if len(description)>340:description=description[:337].rsplit(' ',1)[0]+'…'
+    excerpt = ''
+    if len(description)>340:
+        preview = description[:337].rsplit(' ',1)[0]
+        excerpt = f'<p>{escape(preview)}…</p><details><summary>Read the saved excerpt</summary><p>{escape(description)}</p></details>'
+    elif description:
+        excerpt = f'<p>{escape(description)}</p>'
     source=escape(record['source_url'],quote=True)
-    return f'<article><h3>{name}</h3><p>{kind} · {location}</p>'+ (f'<p>{detail}</p>' if detail else '') + (f'<p>{escape(description)}</p>' if description else '')+f'<p><a href="{source}">Open source record</a></p></article>'
+    identity=escape(record['id'],quote=True)
+    actions=[f'<a href="{source}">Open source record</a>']
+    if anchored:
+        actions.append(f'<a href="#{identity}">Link to this record</a>')
+    if record.get('address') and record.get('city') and record.get('province'):
+        query=', '.join([record['address'],record['city'],record['province'],'Canada'])
+        url='https://www.openstreetmap.org/search?'+urlencode({'query':query})
+        actions.append(f'<a href="{escape(url,quote=True)}" referrerpolicy="no-referrer">Search address on OpenStreetMap</a>')
+    return (f'<article id="{identity}"><h3>{name}</h3><p>{kind} · {location}</p>'
+            + (f'<p>{detail}</p>' if detail else '') + excerpt
+            + '<p class="record-links">'+' '.join(actions)+'</p></article>')
+
 
 def sources(retrieved):
     return f'''<p>Snapshot retrieved {escape(retrieved)}. Military memorial information is from <a href="https://open.canada.ca/data/en/dataset/f62a5118-5f75-4166-9fd9-fff99b3f177c">Veterans Affairs Canada’s National Inventory of Canadian Military Memorials</a>, under the <a href="https://open.canada.ca/en/open-government-licence-canada">Open Government Licence – Canada</a>. Plaque data is the November 15, 2026 snapshot from <a href="https://openplaques.org/">Open Plaques and its contributors</a>, under the <a href="https://opendatacommons.org/licenses/pddl/1-0/">Public Domain Dedication and License 1.0</a>. Plaque inscription fields and photographs are not included in this adapted dataset.</p><p>The inventories are incomplete, independently maintained and may contain errors or overlapping records. Inclusion does not establish public access, ownership or present condition. Consult the source before visiting.</p>'''
@@ -40,6 +56,9 @@ def build_heritage(root,stage):
     script_name='history-'+hashlib.sha256(script_bytes).hexdigest()[:12]+'.mjs'
     records=snapshot['records'];retrieved=snapshot['retrieved_utc'];counts=Counter(r['kind'] for r in records)
     if counts['Military memorial']<5000 or counts['Historical plaque']<400:raise ValueError('Local-history snapshot is incomplete')
+    ids=[record['id'] for record in records]
+    if len(set(ids)) != len(ids) or any(not re.fullmatch(r'[A-Za-z0-9.-]+', key) for key in ids):
+        raise ValueError('Check unique record anchors')
     groups=defaultdict(list)
     for r in records:
         if r.get('city') and r.get('province'):groups[(normalize_place(r['province']),normalize_place(r['city']))].append(r)
@@ -51,23 +70,30 @@ def build_heritage(root,stage):
         key=(province_key+'|'+city_key).encode();route=slug(city)+'-'+slug(province)+'-'+hashlib.sha1(key).hexdigest()[:6]
         folder=communities/route;folder.mkdir();url=BASE+'local-history/communities/'+route+'/'
         kinds=Counter(x['kind'] for x in items)
-        memorials=sorted((r for r in items if r['kind']=='Military memorial'),key=lambda r:(not bool(r.get('description')),r['name']))
-        plaques=sorted((r for r in items if r['kind']=='Historical plaque'),key=lambda r:r['name'])
-        examples=[]
-        while (memorials or plaques) and len(examples)<14:
-            if memorials:examples.append(memorials.pop(0))
-            if plaques and len(examples)<14:examples.append(plaques.pop(0))
-        title=f'Memorials and historical plaques in {city}, {province}'
-        description=f'Explore {len(items)} recorded military memorials and historical plaques in {city}, {province}, from Veterans Affairs Canada and Open Plaques.'
+        ordered=sorted(items,key=lambda r:(normalize_place(r['name']),r['id']))
+        subject=('Military memorials and historical plaques' if len(kinds)>1 else
+                 'Military memorials' if kinds['Military memorial'] else 'Historical plaques')
+        title=f'{subject} in {city}, {province}'
+        description=f'Browse {len(items)} records for {city}, {province}. Find {subject.lower()}, read saved details and follow each entry to its source.'
         query=escape(urlencode({'city':city,'province':province}),quote=True)
-        body=f'<p class="eyebrow">Community history · {escape(province)}</p><h1>{escape(title)}</h1><p>{len(items)} source records: {kinds["Military memorial"]} military memorials and {kinds["Historical plaque"]} historical plaques. Records are counted separately and may overlap.</p><p><a href="../../?{query}">Search all records for this community</a> · <a href="https://coolcode.ca/publicartatlas/">Explore public art</a> · <a href="https://coolcode.ca/field-notes/">CoolCode field notes</a></p><h2>Selected records</h2>'+''.join(card(r) for r in examples)+'<h2>Sources and limits</h2>'+sources(retrieved)
+        names=''.join(f'<li><a href="#{r["id"]}">{escape(r["name"])}</a></li>' for r in ordered)
+        body=(f'<p class="eyebrow">Community history · {escape(province)}</p><h1>{escape(title)}</h1>'
+              f'<p>{kinds["Military memorial"]} military memorial records · {kinds["Historical plaque"]} historical plaque records. '
+              'These counts cover the saved inventories. Records can overlap.</p>'
+              f'<p><a href="../../?{query}">Search records in this community</a> · <a href="#sources">Sources and dates</a></p>'
+              '<p>Where a listing includes an address, you can send that public address to OpenStreetMap for a search. '
+              'Results can be approximate or missing. Check the source before visiting.</p>'
+              f'<details id="names"><summary>Jump to a record by name ({len(ordered)})</summary><ul class="communities">{names}</ul></details>'
+              '<h2>Community records</h2>'+''.join(card(r,True) for r in ordered)
+              +'<p><a href="#names">Back to the name index</a> · <a href="https://coolcode.ca/publicartatlas/">Explore public art</a> · <a href="https://coolcode.ca/field-notes/">CoolCode field notes</a></p>'
+              +'<h2 id="sources">Sources and limits</h2>'+sources(retrieved))
         (folder/'index.html').write_text(page(title,description,body,url,'../../../'),encoding='utf-8')
         routes.append(url);menu.append((len(items),city,province,route))
     sample=[r for r in records if r.get('city','').casefold()=='halifax' and r.get('province','').casefold()=='nova scotia'][:4]
     browse=''.join(f'<li><a href="./communities/{route}/">{escape(city)}, {escape(province)}</a> · {count} records</li>' for count,city,province,route in sorted(menu,reverse=True)[:30])
     title='Canadian military memorials and historical plaques'
     desc='Search military memorials and community-curated historical plaques in Canada by name, community or province.'
-    body=f'''<p class="eyebrow">Canadian community history</p><h1>{title}</h1><p>Search {counts['Military memorial']:,} military memorials and {counts['Historical plaque']:,} Canadian historical plaques from two separate source collections.</p><form id="history-form" data-source="../heritage-data/{snapshot_name}"><label for="history-query">Community, memorial or plaque name</label><input id="history-query" type="search" value="Halifax" placeholder="Try Halifax or Vancouver"><label for="history-kind">Collection</label><select id="history-kind"><option value="">Both collections</option><option>Military memorial</option><option>Historical plaque</option></select><button>Search</button></form><p>Searching the downloaded directory happens in your browser. Text matches may include mentions of a place as well as records located there; the closest community matches appear first.</p><p id="community-filter" hidden>Location filter: <strong id="community-name"></strong> <button id="clear-community" type="button">Clear location filter</button></p><p id="history-status" role="status">Showing saved Halifax examples; the searchable directory loads when the page opens.</p><div id="history-results">{''.join(card(r) for r in sample)}</div><button id="history-more" type="button" hidden>Show more results</button><h2>Explore communities</h2><p>Browse communities with several source records, or search anywhere above.</p><ul class="communities">{browse}</ul><h2>Sources and limits</h2>{sources(retrieved)}<p><a href="../heritage-data/{snapshot_name}">Download the adapted directory data</a> · <a href="https://coolcode.ca/publicartatlas/">Public Art Atlas</a> · <a href="https://coolcode.ca/halifaxtimelens/">Halifax Time Lens</a> · <a href="https://coolcode.ca/field-notes/">Field notes</a></p><script type="module" src="./{script_name}"></script>'''
+    body=f'''<p class="eyebrow">Canadian community history</p><h1>{title}</h1><p>Search {counts['Military memorial']:,} military memorials and {counts['Historical plaque']:,} Canadian historical plaques from two separate source collections.</p><form id="history-form" data-source="../heritage-data/{snapshot_name}"><label for="history-query">Community, memorial or plaque name</label><input id="history-query" type="search" value="Halifax" placeholder="Try Halifax or Vancouver"><label for="history-kind">Collection</label><select id="history-kind"><option value="">Both collections</option><option>Military memorial</option><option>Historical plaque</option></select><button>Search</button></form><p>Searching the downloaded directory happens in your browser. Optional map links send the listed address to OpenStreetMap for a search. Check any match against the source. Text matches may include mentions of a place as well as records located there; the closest community matches appear first.</p><p id="community-filter" hidden>Location filter: <strong id="community-name"></strong> <button id="clear-community" type="button">Clear location filter</button></p><p id="history-status" role="status">Showing saved Halifax examples; the searchable directory loads when the page opens.</p><div id="history-results">{''.join(card(r) for r in sample)}</div><button id="history-more" type="button" hidden>Show more results</button><h2>Explore communities</h2><p>Browse communities with several source records, or search anywhere above.</p><ul class="communities">{browse}</ul><h2>Sources and limits</h2>{sources(retrieved)}<p><a href="../heritage-data/{snapshot_name}">Download the adapted directory data</a> · <a href="https://coolcode.ca/publicartatlas/">Public Art Atlas</a> · <a href="https://coolcode.ca/halifaxtimelens/">Halifax Time Lens</a> · <a href="https://coolcode.ca/field-notes/">Field notes</a></p><script type="module" src="./{script_name}"></script>'''
     (directory/'index.html').write_text(page(title,desc,body,BASE+'local-history/','../'),encoding='utf-8')
     sitemap=ET.Element('urlset',xmlns='http://www.sitemaps.org/schemas/sitemap/0.9')
     for url in [BASE,BASE+'local-history/']+routes:ET.SubElement(ET.SubElement(sitemap,'url'),'loc').text=url

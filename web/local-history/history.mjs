@@ -30,7 +30,13 @@ if(typeof document!=='undefined'){
       const article=el('article','');article.append(el('h3',r.name));article.append(el('p',[r.kind,r.city,r.province].filter(Boolean).join(' · ')));
       const detail=[r.address,r.type,r.erected,r.organization].filter(Boolean).join(' · ');if(detail)article.append(el('p',detail));
       if(r.description){const summary=r.description.length>340?r.description.slice(0,337).replace(/\s+\S*$/,'')+'…':r.description;article.append(el('p',summary));}
-      const a=el('a','Open source record');a.href=r.source_url;article.append(a);results.append(article);
+      const a=el('a','Open source record');a.href=r.source_url;const links=el('p','');links.className='record-links';links.append(a);
+      if(r.address && r.city && r.province){
+        const map=el('a','Search address on OpenStreetMap');
+        map.href='https://www.openstreetmap.org/search?'+new URLSearchParams({query:[r.address,r.city,r.province,'Canada'].join(', ')});
+        map.referrerPolicy='no-referrer';links.append(map);
+      }
+      article.append(links);results.append(article);
     }
   };
   fetch(form.dataset.source).then(response=>{if(!response.ok)throw Error('directory unavailable');return response.json()}).then(data=>{

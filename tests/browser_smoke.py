@@ -64,6 +64,17 @@ def main():
                 for width,height in [(1280,900),(390,844),(320,700)]:
                     page.set_viewport_size({'width':width,'height':height})
                     assert page.evaluate('document.documentElement.scrollWidth <= window.innerWidth'), f'horizontal overflow at {width}px: ' + str(page.evaluate("[...document.querySelectorAll('body *')].filter(el => el.getBoundingClientRect().right > innerWidth + 1).map(el => [el.tagName,el.id,el.className,Math.round(el.getBoundingClientRect().width)]).slice(0,20)"))
+                page.goto(f'http://127.0.0.1:{server.server_port}/{SLUG}/local-history/communities/chilliwack-british-columbia-3759ec/')
+                page.locator('#names summary').click()
+                page.locator('#names a[href="#memorial-59006-003"]').click()
+                expect(page.locator('article:target h3')).to_have_text('All Sappers Memorials')
+                page.reload()
+                page.locator('article:target summary').click()
+                assert '5537+Vedder' in page.locator('article:target a[href*="openstreetmap"]').get_attribute('href')
+                assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+                page.get_by_role('link',name='Search records in this community').click()
+                expect(page.locator('#community-name')).to_have_text('Chilliwack, British Columbia')
+                expect(page.locator('#history-results a[href*="openstreetmap"]').first).to_be_visible()
                 assert not errors,errors
                 assert not failed,failed
                 browser.close()

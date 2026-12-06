@@ -24,4 +24,11 @@ class HeritageTests(unittest.TestCase):
             self.assertRegex(page,r'history-[0-9a-f]{12}\.mjs')
             self.assertRegex(page,r'local-history-[0-9a-f]{12}\.json')
             self.assertEqual(len(list((stage/'heritage-data').glob('local-history-*.json'))),1)
+            chilliwack=(stage/'local-history/communities/chilliwack-british-columbia-3759ec/index.html').read_text()
+            self.assertIn('Military memorials in Chilliwack, British Columbia', chilliwack)
+            records=[r for r in snapshot['records'] if r.get('city')=='Chilliwack' and r.get('province')=='British Columbia']
+            for record in records:
+                self.assertIn(f'href="#{record["id"]}"',chilliwack)
+                self.assertIn(f'<article id="{record["id"]}">',chilliwack)
+            self.assertIn('5537+Vedder+Road%2C+Chilliwack%2C+British+Columbia%2C+Canada',chilliwack)
             ET.parse(stage/'sitemap.xml')
