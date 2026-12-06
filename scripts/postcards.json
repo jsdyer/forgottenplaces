@@ -1,0 +1,202 @@
+[
+  {
+    "slug": "carp",
+    "id": "4169",
+    "name": "Carp",
+    "alt": "A long, lit tunnel lined with curved metal panels.",
+    "question": "What did Canada build at the end of this Ontario tunnel?",
+    "choices": [
+      "An underground railway station",
+      "An emergency seat of government",
+      "A vault for national archives"
+    ],
+    "answer": 1,
+    "story": "The Diefenbunker at Carp went four storeys underground. Canada built it between 1959 and 1961 so key officials could keep the government running during a nuclear emergency. It served as a communications centre until 1994.",
+    "search": "Cold War",
+    "more_label": "Explore Cold War sites",
+    "photographer": "SamuelDuval, 2012",
+    "source": "https://commons.wikimedia.org/wiki/File:Diefenbunker_Tunnel.JPG",
+    "licence": "CC BY-SA 3.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/3.0/"
+  },
+  {
+    "slug": "halifax-clock",
+    "id": "4260",
+    "name": "Citadel Hill",
+    "alt": "A white clock tower rises above a grassy slope under a blue sky.",
+    "question": "The Halifax Town Clock looks like an early 1800s building. When did crews reconstruct it?",
+    "choices": [
+      "The 1890s",
+      "The 1920s",
+      "The 1960s"
+    ],
+    "answer": 2,
+    "story": "The tower on Citadel Hill copies an earlier clock building. In the early 1960s, Parks Canada architects worked to reproduce its proportions and details. The register treats that reconstruction as an important moment in Halifax’s own history of preserving buildings.",
+    "search": "Halifax",
+    "more_label": "Explore Halifax",
+    "photographer": "Aconcagua, 2005",
+    "source": "https://commons.wikimedia.org/wiki/File:Halifax_Town_Clock.jpg",
+    "licence": "CC BY-SA 3.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/3.0/"
+  },
+  {
+    "slug": "fort-langley",
+    "id": "7614",
+    "name": "Fort Langley",
+    "alt": "Timber buildings and a wooden stockade surround a grassy yard.",
+    "question": "Which Pacific islands received salmon from this Fraser River trading post?",
+    "choices": [
+      "Hawaii",
+      "Fiji",
+      "Tahiti"
+    ],
+    "answer": 0,
+    "story": "The Hudson’s Bay Company shipped salmon from Fort Langley to its other posts and to Hawaii, which the register calls the Sandwich Islands. Look closely at the buildings. The site includes an original log warehouse alongside later reconstructions.",
+    "search": "Hudson’s Bay",
+    "more_label": "Find other trading posts",
+    "photographer": "Xiao23, 2012",
+    "source": "https://commons.wikimedia.org/wiki/File:Ft._Langley_01.JPG",
+    "licence": "CC BY-SA 3.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/3.0/"
+  },
+  {
+    "slug": "yukon-dredge",
+    "id": "6280",
+    "name": "Bonanza Creek",
+    "alt": "A tall wooden structure with machinery projecting far beyond its walls.",
+    "question": "What did this enormous floating machine collect from Yukon gravel?",
+    "choices": [
+      "Coal",
+      "Gold",
+      "Tin"
+    ],
+    "answer": 1,
+    "story": "Dredge No. 4 dug through gravel for gold. When the first site stopped paying in 1940, crews dismantled the dredge and fitted its machinery into a new wooden hull on Bonanza Creek. It worked there until 1958 and sank the following year.",
+    "search": "gold mining",
+    "more_label": "Explore gold mining",
+    "photographer": "Robert Reed, 2014",
+    "source": "https://commons.wikimedia.org/wiki/File:Dredge_No.4.jpg",
+    "licence": "CC BY-SA 3.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/3.0/"
+  },
+  {
+    "slug": "cape-spear",
+    "id": "7404",
+    "name": "Cape Spear",
+    "alt": "A square white building with a small red and white lantern rising through its roof.",
+    "question": "How long did this Newfoundland lighthouse guide ships approaching St. John’s?",
+    "choices": [
+      "About 30 years",
+      "About 70 years",
+      "About 120 years"
+    ],
+    "answer": 2,
+    "story": "The old Cape Spear light operated from 1836 to 1955. Parks Canada later restored the building to its early appearance. The register describes a separate working light on the same headland, which explains why you can find more than one tower here.",
+    "search": "lighthouse",
+    "more_label": "Find other lighthouses",
+    "photographer": "Jcmurphy",
+    "source": "https://commons.wikimedia.org/wiki/File:Originalcapespear.jpg",
+    "licence": "Public domain",
+    "licence_url": "https://creativecommons.org/publicdomain/mark/1.0/"
+  },
+  {
+    "slug": "barkerville",
+    "id": "14309",
+    "name": "Barkerville",
+    "alt": "A muddy street with wooden buildings, wagons and a narrow plank walkway in 1865.",
+    "question": "What destroyed this BC gold rush town just three years after the photograph?",
+    "choices": [
+      "A fire",
+      "A landslide",
+      "A reservoir"
+    ],
+    "answer": 0,
+    "story": "Charles Gentile photographed Barkerville in 1865, the year the wagon road from Yale reached the town. Fire destroyed the settlement in 1868. Residents rebuilt almost immediately on the ruins, so this picture shows the first Barkerville.",
+    "search": "gold rush",
+    "more_label": "Explore gold rush places",
+    "photographer": "Charles Gentile, 1865 · Library and Archives Canada, C-088919",
+    "source": "https://commons.wikimedia.org/wiki/File:Barnard_Express.jpg",
+    "licence": "Public domain",
+    "licence_url": "https://creativecommons.org/publicdomain/mark/1.0/"
+  },
+  {
+    "slug": "pier-21",
+    "id": "7648",
+    "name": "Pier 21",
+    "alt": "A cruise ship docked alongside waterfront buildings in Halifax in 2014.",
+    "question": "Long before this cruise ship docked here, what brought so many families through Halifax’s Pier 21 after the Second World War?",
+    "choices": [
+      "A ferry to Newfoundland",
+      "Immigration to Canada",
+      "Summer cruises"
+    ],
+    "answer": 1,
+    "story": "Pier 21 opened in Halifax in 1928. A fire destroyed much of the facility in 1944. The rebuilt pier processed arriving immigrants, including war brides, before closing in 1971. The photograph shows the same waterfront in 2014.",
+    "search": "immigration",
+    "more_label": "Explore immigration history",
+    "photographer": "Letterofmarque, 2014",
+    "source": "https://commons.wikimedia.org/wiki/File:Pier21now.JPG",
+    "licence": "CC BY-SA 4.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/4.0/"
+  },
+  {
+    "slug": "steveston",
+    "id": "7621",
+    "name": "Steveston",
+    "alt": "A timber industrial hall with metal machinery and a wooden floor.",
+    "question": "Which industry filled this waterfront building in Steveston?",
+    "choices": [
+      "Paper milling",
+      "Shipbuilding",
+      "Fish processing"
+    ],
+    "answer": 2,
+    "story": "The Gulf of Georgia Cannery preserves machinery and buildings from the West Coast fishing industry. Its role changed over time. Workers processed and canned fish, later processed herring, and eventually used the buildings for storage and fishing nets.",
+    "search": "cannery",
+    "more_label": "Explore canneries",
+    "photographer": "Wpcpey, 2018",
+    "source": "https://commons.wikimedia.org/wiki/File:Gulf_of_Georgia_Cannery_Museum_2018.jpg",
+    "licence": "CC BY-SA 4.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/4.0/"
+  },
+  {
+    "slug": "lunenburg",
+    "id": "4256",
+    "name": "Lunenburg",
+    "alt": "An aerial view of a harbour town with rows of streets climbing a hillside.",
+    "question": "What can you still see from the original plan of this Nova Scotia town?",
+    "choices": [
+      "A street grid",
+      "A circular wall",
+      "A canal through the centre"
+    ],
+    "answer": 0,
+    "story": "Follow the streets uphill from the harbour in Lunenburg. The old town keeps much of its eighteenth-century street grid, including the original parade square. The waterfront reflects generations of fishing and shipbuilding.",
+    "search": "Lunenburg",
+    "more_label": "Explore Lunenburg",
+    "photographer": "Jvienneau, 2006",
+    "source": "https://commons.wikimedia.org/wiki/File:Lunenburg_Aerial.jpg",
+    "licence": "CC BY-SA 3.0",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/3.0/"
+  },
+  {
+    "slug": "rideau",
+    "id": "5727",
+    "name": "Ottawa locks",
+    "alt": "A staircase of canal locks descends between green banks in Ottawa.",
+    "question": "Why did Britain build this canal between Ottawa and Kingston?",
+    "choices": [
+      "To float timber to the Atlantic",
+      "To protect a military supply route",
+      "To drain farmland"
+    ],
+    "answer": 1,
+    "story": "After the War of 1812, Britain wanted an inland supply route. Between 1826 and 1832, workers linked rivers and lakes into the Rideau Canal. The locks in Ottawa form just one part of a route stretching about 200 kilometres.",
+    "search": "Rideau Canal",
+    "more_label": "Explore the canal",
+    "photographer": "Bobak Ha’Eri, 2004",
+    "source": "https://commons.wikimedia.org/wiki/File:Rideau_Canal.jpg",
+    "licence": "CC BY-SA 2.5",
+    "licence_url": "https://creativecommons.org/licenses/by-sa/2.5/"
+  }
+]

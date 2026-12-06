@@ -20,6 +20,7 @@ from nearby import write_nearby
 
 
 from search_metadata import add_search_metadata
+from postcards import build_postcards
 from heritage_pages import build_heritage
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -236,7 +237,7 @@ def build(path, provenance, output):
         index = staging / "index.html"
         tool = json.loads((ROOT / "tool.json").read_text())
         index.write_text(add_search_metadata(index.read_text(), tool, category="ReferenceApplication"), encoding="utf-8")
-        build_heritage(ROOT, staging)
+        build_heritage(ROOT, staging, build_postcards(ROOT, staging, records))
         # Preserve the previous build until the complete replacement is ready.
         previous = staging.parent / "previous"
         if output.exists():

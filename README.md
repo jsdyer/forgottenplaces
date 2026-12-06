@@ -1,9 +1,9 @@
 # Forgotten Places
 
 <!-- coolcode:guide -->
-Search a locality or choose a theme, then open the original designation and its historical description. Theme matches describe archive wording and do not establish current abandonment, access permission or a site’s physical condition.
-Select British Columbia to zoom the atlas, or select Show on atlas map for Fort Langley National Historic Site. Pins represent records matched to published Parks Canada coordinates, and the map shows how many of the current results have a match.
-Browse the separate memorials and plaques directory by community. Jump to an individual listing, open its source or search a published address on OpenStreetMap.
+Try the photo quiz or skip straight to a story. Find out where Fort Langley shipped salmon, then compare the Halifax Town Clock in 1948 and 2005. Each photo leads into the Canadian Register of Historic Places.
+Search a locality or choose a theme. Open a record and expand Explore related places to follow a town or subject. Previous place retraces your steps. Only records matched to published Parks Canada coordinates have atlas pins.
+Browse the separate memorials and plaques directory by community. The register describes historical significance. Check present conditions and access separately.
 <!-- /coolcode:guide -->
 
 A browser-only CoolCode atlas of federal historic places drawn from the Canadian Register of Historic Places. Explore the country by province or territory, narrow by locality and designation, search English and French place names, or start with a theme such as defence installations, mills and mines, or historic settlements. Open a record for its description, heritage value, character-defining elements, and original government links.
@@ -13,6 +13,12 @@ The atlas uses Parks Canada's federal-designation extract. Select a province or 
 The register workbook has no coordinates. The map uses only records matched to official Parks Canada points, as described below, and summarizes that coverage for the current filters. A record's Google Maps search uses its name, address or locality as reported by the register. The atlas uses generalized Natural Earth geography. The OpenStreetMap link opens the published point using a detailed basemap.
 
 Themes describe wording in the archive. They include evidence such as “company town,” “military,” and “archaeological remains.” A theme match does not establish present-day abandonment, physical condition, ownership, or permission to visit.
+
+## Photo stories
+
+The [album](https://coolcode.ca/forgottenplaces/postcards/) lists the ten photographs, stories, authors, source files and reuse licences. Each individual story links to the corresponding Parks Canada register entry. The historical Halifax aerial appears with separate credit on the clock page. The photographs in `web/photos/` are WebP copies of Wikimedia Commons files. The originals retain their individual licences, which also apply to resized previews. The photographer links and licence URLs in `scripts/postcards.json` are the source inventory. The images are photographs of the places, taken at different dates, and are not necessarily contemporary with the events described.
+
+To add a question, check the story against the register entry, add a credited photo and a small preview to the matching folders, then add the record ID, unique slug, three choices, zero-based answer and related search to the JSON file. The build skips records absent from the current extract. The album and its individual stories work without JavaScript. The game remembers answers only until reload. A shared card URL opens the question afresh. A reveal counts as an opened story and leaves the guess total unchanged.
 
 ## Run locally
 

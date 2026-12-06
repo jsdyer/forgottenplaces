@@ -1,7 +1,7 @@
 {
   "id": "forgottenplaces",
   "title": "Forgotten Places",
-  "description": "Explore Canada’s historic places, military memorials and community-curated historical plaques.",
+  "description": "Explore Canada’s historic places through a photo quiz, maps and related register entries. Search memorials and local plaques or find nearby shipwrecks.",
   "category": "places",
   "tags": [
     "heritage",
@@ -9,7 +9,14 @@
     "towns",
     "military",
     "abandoned",
-    "atlases"
+    "atlases",
+    "photo quiz",
+    "local history",
+    "historic places",
+    "Fort Langley",
+    "Barkerville",
+    "Halifax Town Clock",
+    "Diefenbunker"
   ],
   "icon": "brick-wall",
   "url": "/forgottenplaces/",
@@ -24,5 +31,32 @@
   "result_directory": {
     "path": "local-history/",
     "title": "Canadian memorials and plaques by community"
-  }
+  },
+  "project_sitemap": true,
+  "use_cases": [
+    {
+      "path": "postcards/",
+      "title": "Canadian history photo stories and credits"
+    },
+    {
+      "path": "postcards/halifax-clock/",
+      "title": "Halifax Town Clock before and after reconstruction"
+    },
+    {
+      "path": "postcards/fort-langley/",
+      "title": "Fort Langley and the salmon trade with Hawaii"
+    },
+    {
+      "path": "postcards/barkerville/",
+      "title": "Barkerville before the 1868 fire"
+    },
+    {
+      "path": "postcards/carp/",
+      "title": "The tunnel to the Diefenbunker"
+    },
+    {
+      "path": "postcards/pier-21/",
+      "title": "Pier 21 and postwar immigration to Halifax"
+    }
+  ]
 }

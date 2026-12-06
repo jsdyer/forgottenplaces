@@ -4,9 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#17201c">
-  <meta name="description" content="Explore Canada's federal heritage places through the Canadian Register of Historic Places.">
+  <meta name="description" content="Play a Canadian history photo quiz, explore a map of historic places and follow related stories in the Canadian Register of Historic Places.">
   <title>Canadian Historic Places Explorer · CoolCode</title>
   <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./postcards.css">
   <script type="module" src="./app.js"></script>
   <script type="module" src="./nearby.mjs"></script>
 <script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script>
@@ -21,17 +22,20 @@
     </div>
   </header>
   <main>
-    <section class="hero">
-      <div class="wrap hero-inner">
-        <div class="hero-copy">
-          <p class="eyebrow">CANADIAN HERITAGE ATLAS</p>
-          <h1>Forgotten<br>Places<span>.</span></h1>
-          <p>Explore the stories behind abandoned settlements, coastal batteries, old mills and thousands of other places in Canada's historic register.</p>
-          <div class="hero-actions"><a class="button light" href="#explorer">Explore the atlas <span aria-hidden="true">↓</span></a>
-          <a class="button light" href="#nearby">Find nearby sites and wrecks <span aria-hidden="true">↓</span></a>
-          <a class="button light" href="./local-history/">Search memorials and plaques →</a></div>
-        </div>
-        <aside class="map-card" id="atlas-map" aria-labelledby="map-heading" tabindex="-1">
+    <section class="intro">
+      <div class="wrap">
+        <h1>Forgotten Places</h1>
+        <p>Try a Canadian history question, pick a place on the map or search the historic register.</p>
+        <nav aria-label="Explore Forgotten Places">
+          <a href="#explorer">Search places ↓</a><a href="#atlas-map">Map of Canada ↓</a>
+          <a href="#nearby">Nearby sites and wrecks ↓</a><a href="./local-history/">Memorials and plaques →</a>
+        </nav>
+      </div>
+    </section>
+    <!-- POSTCARDS -->
+    <div class="wrap workspace" id="explorer">
+      <div class="atlas-tools">
+      <aside class="map-card" id="atlas-map" aria-labelledby="map-heading" tabindex="-1">
           <div class="map-top">
             <div><p class="eyebrow">GEOGRAPHIC INDEX</p><h2 id="map-heading">Explore by region</h2></div>
             <button id="map-reset" class="map-button" type="button" hidden>All Canada</button>
@@ -48,10 +52,8 @@
             <div id="map-links" class="map-links"></div>
           </div>
         </aside>
-      </div>
-    </section>
-    <div class="wrap workspace" id="explorer">
       <section class="panel query-panel" aria-label="Search the atlas">
+        <h2>Search the atlas</h2>
         <form role="search" id="search-form">
           <label for="query">Search the register</label>
           <div class="search-row">
@@ -71,6 +73,7 @@
         </div>
         <p class="help" id="theme-description">Themes come from the wording of the record. A designation alone says nothing about current condition or access.</p>
       </section>
+      </div>
       <div class="results-grid">
         <section aria-labelledby="results-heading">
           <header class="results-header">
@@ -159,6 +162,7 @@
     <h2 id="detail-title"></h2>
     <p id="detail-context"></p>
     <div id="detail-actions"></div>
+    <div id="detail-related"></div>
     <div id="detail-body"></div>
   </dialog>
   <noscript><p class="wrap">JavaScript is required to search the atlas. <a href="https://open.canada.ca/data/en/dataset/e9385d68-ce65-46fa-a9fc-1b1f377f3f5d">Browse the official Parks Canada dataset.</a></p></noscript>

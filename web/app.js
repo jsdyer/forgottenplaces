@@ -10,6 +10,18 @@ const featured = [
   ["3453", "Labrador fishing outpost"],
   ["18791", "Arctic archaeological remains"],
 ];
+const photos = new Map(JSON.parse($("card-data")?.textContent || "[]").map(c => [c.id, c]));
+function storyLink(record) {
+  const card = photos.get(record.id);
+  if (!card) return null;
+  const a = node("a", null, "record-story");
+  a.href = "./postcards/" + card.slug + "/";
+  const img = node("img");
+  img.alt = "";
+  img.src = "./photos/small/" + card.slug + ".webp";
+  a.append(img, node("span", card.question + " →"));
+  return a;
+}
 const detailsCache = new Map();
 const groups = ["query", "province", "locality", "designation", "sort"];
 
@@ -139,7 +151,53 @@ function definitionList(entries) {
   return dl;
 }
 
-async function openRecord(record) {
+// The dialog can branch beyond a search. Keep an in-dialog trail so that
+// returning to an earlier record preserves the underlying filters and page.
+const trail = [];
+function related(record) {
+  const actions = [];
+  const previous = trail.at(-1);
+  if (previous) actions.push(button("← Previous place", () => {
+    trail.pop();
+    openRecord(previous, true);
+  }, "button quiet"));
+  const candidates = records.filter(r => r.id !== record.id);
+  const near = candidates.filter(r => record.place && r.province === record.province && r.place === record.place);
+  const tags = Object.keys(record.evidence);
+  const themed = candidates.filter(r => tags.some(key => r.evidence[key]));
+  const within = matches.filter(r => r.id !== record.id);
+  if (within.length) actions.push(button("Another search result ↗", () => {
+    openRecord(within[Math.floor(Math.random() * within.length)]);
+  }, "button quiet"));
+  const panel = node("details");
+  panel.append(node("summary", "Explore related places"));
+  const shown = new Set();
+  function group(title, list) {
+    const items = list.filter(r => !shown.has(r.id)).slice(0, 3);
+    if (!items.length) return;
+    panel.append(node("h4", title));
+    for (const item of items) {
+      shown.add(item.id);
+      panel.append(button(item.name + " · " + displayLocation(item), () => openRecord(item), "button quiet"));
+    }
+  }
+  group("Also in " + record.place, near);
+  for (const tag of tags) group(meta.themes[tag], themed.filter(r => r.evidence[tag]));
+  if (!shown.size && record.province) group("Also in " + record.provinceLabel, candidates.filter(r => r.province === record.province));
+  if (shown.size) {
+    panel.append(node("p", "These links use the full register, including places outside your search.", "help"));
+    actions.push(panel);
+  }
+  $("detail-related").replaceChildren(...actions);
+}
+
+async function openRecord(record, goingBack = false) {
+  if (!goingBack && activeRecord && activeRecord !== record.id) trail.push(lookup.get(activeRecord));
+  const url = new URL(location.href);
+  url.searchParams.set("place", record.id);
+  url.searchParams.delete("mapPlace");
+  history.replaceState(null, "", url);
+  related(record);
   activeRecord = record.id;
   $("detail-title").textContent = record.name;
   $("detail-id").textContent = `Canadian Register · ${record.id}`;
@@ -172,12 +230,15 @@ async function openRecord(record) {
   const body = $("detail-body");
   body.replaceChildren(node("p", "Loading the full register entry…", "help"));
   if (!$("details").open) $("details").showModal();
+  else $("details").querySelector(".dialog-top button").focus();
   $("details").scrollTop = 0;
   try {
     const detail = await detailData(record);
     if (activeRecord !== record.id || !$("details").open) return;
     if (!detail) throw new Error("Details unavailable.");
     const content = [];
+    const story = storyLink(record);
+    if (story) content.push(story);
     const facts = definitionList([
       ["Recorded address", address(record)], ["French name", detail.nameFr],
       ["Atlas map", locations && !locations.has(record.id) ? "No matched Parks Canada point" : ""],
@@ -185,8 +246,9 @@ async function openRecord(record) {
       ["Historical dates", [detail.historicFrom, detail.historicTo !== detail.historicFrom ? detail.historicTo : ""].filter(Boolean).join("–")],
       ["Authority", detail.authority], ["Recognition statute", detail.statute], ["Recorded uses", detail.function],
     ]);
+    if (detail.description) content.push(section("Description", detail.description));
     if (facts.children.length) content.push(section("Register information", facts));
-    for (const [title, text] of [["Description", detail.description], ["Heritage value", detail.heritageValue],
+    for (const [title, text] of [["Heritage value", detail.heritageValue],
       ["Character-defining elements", detail.character], ["Supporting documentation", detail.documentation]]) {
       if (text) content.push(section(title, text));
     }
@@ -253,6 +315,8 @@ function renderCard(record, words) {
   const snippet = node("p", null, "snippet");
   marked(snippet, record.short || "Open the register entry for details.", words);
   card.append(eyebrow, title, snippet);
+  const story = storyLink(record);
+  if (story) card.append(story);
   if (theme && record.evidence[theme]) {
     card.append(node("p", `Theme match in source: “${record.evidence[theme]}”`, "evidence"));
   }
@@ -406,7 +470,23 @@ $("reset").addEventListener("click", reset);
 $("surprise").addEventListener("click", () => {
   if (matches.length) openRecord(matches[Math.floor(Math.random() * matches.length)]);
 });
-$("details").addEventListener("close", () => { activeRecord = ""; });
+$("details").addEventListener("close", () => {
+  activeRecord = "";
+  trail.length = 0;
+  const url = new URL(location.href);
+  url.searchParams.delete("place");
+  if (mapPoint) url.searchParams.set("mapPlace", mapPoint);
+  history.replaceState(null, "", url);
+});
+$("postcards")?.addEventListener("click", event => {
+  const a = event.target.closest("a");
+  if (!a || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+  const id = new URL(a.href).searchParams.get("place");
+  if (lookup.has(id)) {
+    event.preventDefault();
+    openRecord(lookup.get(id));
+  }
+});
 for (const [id, direction] of [["prev", -1], ["next", 1]]) {
   $(id).addEventListener("click", () => { page = Math.max(0, page + direction); render(); $("results-heading").focus(); });
 }
@@ -441,6 +521,10 @@ try {
   if (point) locateOnMap(point, false);
   const requested = lookup.get(initialState.get("place"));
   if (requested && !mapPoint) openRecord(requested);
+  else if (!location.hash && !initialState.has("card") && !initialState.has("nearLat") &&
+      (mapPoint || [...groups, "theme"].some(key => initialState.has(key))) && window.scrollY === 0) {
+    $(mapPoint ? "atlas-map" : "explorer").scrollIntoView({ block: "start" });
+  }
 } catch (error) {
   failed = true;
   $("count").textContent = "Search data could not be loaded.";
