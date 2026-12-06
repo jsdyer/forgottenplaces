@@ -11,6 +11,12 @@ class Quiet(SimpleHTTPRequestHandler):
     def log_message(self,*args):pass
 
 def main():
+    # Check every generated depth, including the community records.
+    for page in (ROOT/'dist').rglob('index.html'):
+        html=page.read_text()
+        src=html.split('rel="icon" type="image/svg+xml" href="')[1].split('"')[0]
+        assert (page.parent/src).resolve()==ROOT/'dist/ruin.svg',page
+        assert f'<img src="{src}"' in html,page
     with tempfile.TemporaryDirectory() as temporary:
         shutil.copytree(ROOT/'dist',Path(temporary)/SLUG)
         assets=Path(temporary)/'assets';assets.mkdir();(assets/'tool-metrics.js').write_text('')

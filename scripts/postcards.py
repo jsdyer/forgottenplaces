@@ -23,10 +23,8 @@ def page(path, title, summary, body, prefix, image=''):
 <link rel="canonical" href="{BASE}{path}"><meta property="og:title" content="{e(title)}">
 <meta property="og:description" content="{e(summary)}"><meta property="og:url" content="{BASE}{path}">{social}
 <link rel="stylesheet" href="{prefix}style.css"><link rel="stylesheet" href="{prefix}postcards.css">
-<script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script></head>
-<body data-tool-id="forgottenplaces"><header class="topbar"><nav class="wrap top-inner">
-<a class="brand" href="/">Cool<span>Code</span><small>.ca</small></a>
-<a class="album-home" href="{prefix}">Forgotten Places</a></nav></header>
+<script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script><meta name="theme-color" content="#343727"><link rel="icon" type="image/svg+xml" href="{prefix}ruin.svg"><link rel="stylesheet" href="{prefix}identity.css"></head>
+<body data-tool-id="forgottenplaces"><header class="masthead"><nav class="wrap" aria-label="Site"><a class="seal" href="{prefix}"><img src="{prefix}ruin.svg" width="44" height="44" alt="">Forgotten Places</a><a href="{prefix}postcards/">Photo stories</a><a href="https://coolcode.ca/">CoolCode.ca</a></nav></header>
 <main class="album wrap">{body}</main></body></html>'''
 
 

@@ -20,6 +20,8 @@ The [album](https://coolcode.ca/forgottenplaces/postcards/) lists the ten photog
 
 To add a question, check the story against the register entry, add a credited photo and a small preview to the matching folders, then add the record ID, unique slug, three choices, zero-based answer and related search to the JSON file. The build skips records absent from the current extract. The album and its individual stories work without JavaScript. The game remembers answers only until reload. A shared card URL opens the question afresh. A reveal counts as an opened story and leaves the guess total unchanged.
 
+The atlas, postcards and memorial pages share the ruin mark in `web/ruin.svg` and the print-inspired colours in `web/identity.css`. Keep this mark aligned with the CoolCode catalogue icon when editing it. The browser check verifies the tab icon and masthead on generated pages.
+
 ## Run locally
 
 ```sh

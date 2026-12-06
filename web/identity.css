@@ -1,0 +1,60 @@
+/* The register, photo album and community records share this masthead. */
+:root {
+  --paper:#f6f0e1; --panel:#fffaf0; --ink:#27291f; --dark:#292c20;
+  --muted:#595c4e; --line:#c8c1aa; --lime:#ecd399; --accent:#765020;
+  --teal:#17624f; --edge:var(--line); --mint:#70e6c4;
+  --book:Georgia, "Times New Roman", serif;
+}
+body { background:var(--paper); color:var(--ink); }
+h1,h2 { font-family:var(--book); }
+.masthead { background:var(--dark); color:#fffaf0; border-bottom:1px solid #c3a86a; }
+.masthead nav { display:flex; align-items:center; flex-wrap:wrap; gap:.55rem 1.35rem; padding-block:.56rem; }
+.masthead a { color:#fffaf0; font-size:.9rem; text-underline-offset:.2em; }
+.masthead .seal { display:inline-flex; align-items:center; gap:.75rem; margin-right:auto; color:var(--lime); font:1.42rem/1.1 var(--book); text-decoration:none; }
+.atlas-label { font:650 .75rem/1.35 var(--mono); letter-spacing:.1em; text-transform:uppercase; }
+.seal img { border:1px solid #a99056; border-radius:.65rem; }
+.masthead a:hover { color:var(--mint); text-decoration:underline; }
+.masthead :focus-visible,.intro :focus-visible,.postcards .album-bar :focus-visible,#film :focus-visible { outline:3px solid var(--mint); outline-offset:3px; }
+.intro,.postcards { background:#343727; }
+.intro { padding:clamp(1rem,3vw,2rem) 0 .75rem; background-image:repeating-radial-gradient(ellipse at 90% 125%,transparent 0 15px,#ecd39916 16px,transparent 17px); background-size:100% 100%; }
+.intro .wrap { display:grid; grid-template-columns:minmax(0,1fr) minmax(19rem,.85fr); gap:.4rem 2rem; align-items:center; }
+.intro h1 { font:normal clamp(2.6rem,5.1vw,4.7rem)/1.03 var(--book); letter-spacing:-.045em; margin:0; }
+.intro p { max-width:48ch; font-size:1.04rem; }
+.intro nav { grid-column:1/-1; }
+.intro a,.album-bar a { color:var(--lime); text-decoration-thickness:1px; text-underline-offset:.24em; }
+.intro a:hover,.album-bar a:hover { color:var(--mint); }
+.quiz { background:var(--panel); border-radius:2px; box-shadow:0 4px 0 #b99d65,0 10px 22px #10110955; }
+.quiz figure { border-right:1px dashed var(--line); }
+#full-photo { outline:1px solid #44352266; outline-offset:-1px; }
+.puzzle .eyebrow,.album .eyebrow { color:#8c421e; }
+#choices button { border-radius:2px; border-color:#b5ac91; }
+#choices button span { background:var(--lime); color:var(--dark); border-radius:2px; }
+#choices button:hover,#choices button:focus-visible { background:#def4ec; border-color:var(--teal); }
+#advance { background:#15594b; border-color:#15594b; }
+#advance:hover { background:#0b3f33; }
+.album-bar { margin-top:1.4rem; }
+#film button { background:#24261b; border-radius:1px; }
+#film button[aria-pressed=true] { background:var(--mint); border-color:var(--mint); color:var(--dark); }
+.album a:not(.button),.history main a { color:#165d50; }
+.album .tiles a:hover { border-color:#765020; }
+.history header { padding-block:0; }
+.history header nav { width:100%; }
+.history h1 { letter-spacing:-.035em; font-weight:normal; }
+.history article { background:var(--panel); border-radius:2px; }
+.history article h3 { font: bold 1.3rem/1.2 var(--book); }
+.history button { background:#15594b; }
+.history :is(input,select,button) { min-width:0; max-width:100%; }
+.history main :focus-visible,.quiz :focus-visible { outline:3px solid #15594b; outline-offset:3px; }
+@media(max-width:900px) {
+  .intro .wrap { grid-template-columns:1fr; }
+  .intro p { max-width:65ch; }
+}
+@media(max-width:720px) {
+  .quiz figure { border-right:0; border-bottom:1px dashed var(--line); }
+  .quiz .puzzle { padding-top:1rem; }
+  .masthead .seal { font-size:1.16rem; gap:.42rem; }
+  .atlas-label { max-width:14ch; font-size:.69rem; }
+  .seal img { width:36px; height:36px; }
+  .masthead nav { gap:.5rem .9rem; }
+  .intro p { font-size:.96rem; }
+}
