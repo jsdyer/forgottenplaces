@@ -1,6 +1,8 @@
 # Forgotten Places
 
 <!-- coolcode:guide -->
+Open a site with a Parks Canada map point to explore nearby official names. For an unmapped site you can search by its listed locality when available.
+
 Try the photo quiz or skip straight to a story. Find out where Fort Langley shipped salmon, then compare the Halifax Town Clock in 1948 and 2005. Each photo leads into the Canadian Register of Historic Places.
 Search a locality or choose a theme. Open a record and expand Explore related places to follow a town or subject. Previous place retraces your steps. Only records matched to published Parks Canada coordinates have atlas pins.
 Browse the separate memorials and plaques directory by community. The register describes historical significance. Check present conditions and access separately.
@@ -87,3 +89,11 @@ come from `tool.json`. No ratings or reviews are invented.
 ## Memorials and plaques
 
 The [local history directory](https://coolcode.ca/forgottenplaces/local-history/) combines a manually captured snapshot of Veterans Affairs Canada’s [National Inventory of Canadian Military Memorials](https://open.canada.ca/data/en/dataset/f62a5118-5f75-4166-9fd9-fff99b3f177c) with Canadian records from [Open Plaques](https://openplaques.org/). The public inventory supplies the memorial details under the Open Government Licence – Canada; Open Plaques community data is under PDDL 1.0. The sources remain separate and records are not deduplicated. Plaque inscription fields, photographs and contributor contact fields are not imported. Community pages include every matching entry in this snapshot, with links based on the source record ID. Optional address searches send the published address to OpenStreetMap only when followed. Map matches are unverified and inventories can be incomplete. Source retrieval timestamps and SHA-256 hashes are in the snapshot. To refresh the memorial source separately from the weekly federal-register workflow, run `python3 scripts/refresh_heritage.py`, review the changes and commit the new snapshot. The Open Plaques download in the script is a date-stamped November 15, 2026 snapshot; check for a newer upstream snapshot and update its URL before claiming refreshed plaque data.
+
+## Follow the names around a historic site
+
+[Open Fort Langley](https://coolcode.ca/forgottenplaces/?place=7614). Follow the Canadian names link to search the province within 10 km of the published point or open BC Place Names and confirm the search. The provincial service receives the coordinates when you submit. A point can stand for a park or site complex. The [Big House](https://coolcode.ca/forgottenplaces/?place=4275) example passes a published locality and province as a text search. Only these public fields travel. No street address or visitor-entered text is included.
+
+After the standard build and Pages release, check both examples. Verify incomplete nearby URLs such as a single nearLat parameter show an error instead of loading Halifax. Run the model checks with `node --test tests/history.test.mjs`. No extra collector or credentials are required.
+
+If no mapped point falls inside a radius, the nearest available point outside the circle is labelled separately. Expand the search explicitly when the nearest point is within the 250 km limit. A source with missing or invalid coordinates is marked unavailable.

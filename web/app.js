@@ -1,3 +1,4 @@
+import {placeLinks} from "./place-links.mjs";
 import { loadMap } from "./map.js";
 
 const $ = id => document.getElementById(id);
@@ -91,7 +92,7 @@ function mapSearch(record) {
 
 async function loadLocations() {
   const index = await readJson("data/nearby.json");
-  if (!Array.isArray(index.rows) || index.rows.length !== index.meta?.mapped || !index.rows.every(row =>
+  if (!Array.isArray(index.rows) || new Set(index.rows.map(r=>r.id)).size!==index.rows.length || index.rows.length !== index.meta?.mapped || !index.rows.every(row =>
     Array.isArray(row.point) && row.point.length === 2 && row.point.every(Number.isFinite))) {
     throw new Error("The Parks Canada point index is incomplete.");
   }
@@ -161,6 +162,21 @@ function related(record) {
     trail.pop();
     openRecord(previous, true);
   }, "button quiet"));
+  const next=placeLinks(record,locations?.get(record.id));
+  if (next.length) {
+    const box=node("section",null,"explore-names");
+    box.append(node("strong","What’s in a name?"));
+    for (const [label,path] of next) {
+      const anchor=node("a",label+" →");
+      anchor.href=path;
+      anchor.rel="noreferrer";
+      box.append(anchor);
+    }
+    box.append(node("p",next[0][1].includes("&near=")
+      ? "These searches use the Parks Canada map point. Several sites can share one point."
+      : "This search uses the listed locality. A name match alone can’t identify the historic site.","help"));
+    actions.push(box);
+  }
   const candidates = records.filter(r => r.id !== record.id);
   const near = candidates.filter(r => record.place && r.province === record.province && r.place === record.place);
   const tags = Object.keys(record.evidence);

@@ -1,3 +1,4 @@
+import {sharedArea} from "./place-links.mjs";
 const $ = id => document.getElementById(`nearby-${id}`);
 const earthRadiusKm = 6371.0088;
 const radians = value => value * Math.PI / 180;
@@ -13,6 +14,7 @@ const canvas = $("map");
 let coastline;
 let area = null;
 let matches = [];
+const nearest = new Map();
 let active = null;
 let page = 0;
 let request = 0;
@@ -69,7 +71,9 @@ function sourceDate(value) {
 
 async function readSource(source) {
   const snapshot = await getJSON(source.file);
-  if (!Array.isArray(snapshot.rows) || snapshot.rows.length !== snapshot.meta?.mapped) {
+  if (!Array.isArray(snapshot.rows) || snapshot.rows.length !== snapshot.meta?.mapped ||
+      !snapshot.rows.every(row => Array.isArray(row?.point) && row.point.length === 2 &&
+        row.point.every(Number.isFinite) && Math.abs(row.point[0]) <= 180 && Math.abs(row.point[1]) <= 90)) {
     fetches.delete(source.file);
     throw new Error("Incomplete snapshot");
   }
@@ -163,7 +167,32 @@ function renderList() {
   $("prev").disabled = !page;
   $("next").disabled = page + 1 >= pages;
   if (!visible.length) {
-    list.append(node("li", "No published locations match this radius and dataset selection."));
+    const closest = [...nearest.values()]
+      .filter(row => !$("kind").value || row.kind === $("kind").value)
+      .sort((a,b) => a.distance - b.distance)[0];
+    if (!closest) {
+      list.append(node("li", "No mapped records available for this selection. Check source coverage below."));
+    } else {
+      const item = node("li", "Nothing mapped inside this radius. The closest available point outside the circle is ");
+      const path = closest.kind === "wreck" ? "../shipwrecks/#wreck=" : "?place=";
+      item.append(link(closest.name, path + encodeURIComponent(closest.id)),
+        " (" + formatDistance.format(closest.distance) + " km away).");
+      if (closest.distance <= 250) {
+        const radius = Math.ceil(closest.distance);
+        const widen = node("button", "Expand to " + radius + " km");
+        widen.type = "button";
+        widen.addEventListener("click", () => {
+          $("lat").value = area.lat;
+          $("lon").value = area.lon;
+          $("preset").value = area.lat + "," + area.lon;
+          $("km").value = radius;
+          $("form").querySelector("button[type=submit]").focus();
+          search();
+        });
+        item.append(" ",widen);
+      }
+      list.append(item);
+    }
   }
   for (const row of visible.slice(start, start + size)) {
     const item = node("li");
@@ -222,11 +251,13 @@ async function search() {
   const centre = { lat: $("lat").valueAsNumber, lon: $("lon").valueAsNumber, km: $("km").valueAsNumber };
   const status = $("status");
   if (!Object.values(centre).every(Number.isFinite) || !$("form").reportValidity()) return;
+  $("results").hidden=true;
   status.textContent = "Loading published locations…";
   const results = await Promise.allSettled(sources.map(readSource));
   if (id !== request) return;
   area = centre;
   matches = [];
+  nearest.clear();
   active = null;
   page = 0;
   $("focus").textContent = "Select a record to locate it within the radius.";
@@ -250,6 +281,8 @@ async function search() {
     $("coverage").append(note);
     for (const row of rows) {
       const relative = position(centre, row.point);
+      if (!nearest.has(kind) || relative.distance < nearest.get(kind).distance)
+        nearest.set(kind, { ...row, ...relative, kind });
       if (relative.distance <= centre.km) matches.push({ ...row, ...relative, kind, sourceMap: meta.map });
     }
   });
@@ -257,8 +290,12 @@ async function search() {
   const places = matches.filter(row => row.kind === "place").length;
   const wrecks = matches.length - places;
   const ok = results.filter(result => result.status === "fulfilled").length;
-  status.textContent = !ok ? "The nearby sources could not load."
-    : `${places} historic ${places === 1 ? "place" : "places"} · ${wrecks} ${wrecks === 1 ? "shipwreck" : "shipwrecks"} within ${area.km} km${ok === 1 ? " · one source unavailable" : ""}`;
+  const counts=[];
+  if (results[0].status==="fulfilled") counts.push(places+" mapped historic "+(places===1?"place":"places"));
+  if (results[1].status==="fulfilled") counts.push(wrecks+" mapped "+(wrecks===1?"shipwreck":"shipwrecks"));
+  status.textContent = !ok ? "The nearby sources could not load. Try again."
+    : counts.join(" · ")+" within "+area.km+" km"+(ok===1?" · one source unavailable":"")+
+      ". Only published points are counted. Many historical records have no coordinates.";
   updateURL();
   $("results").hidden = false;
   renderList();
@@ -292,13 +329,19 @@ $("kind").addEventListener("change", () => {
 $("prev").addEventListener("click", () => { page--; renderList(); });
 $("next").addEventListener("click", () => { page++; renderList(); });
 const params = new URLSearchParams(location.search);
-if (["nearLat", "nearLon", "nearKm"].every(key => params.get(key))) {
-  $("lat").value = params.get("nearLat");
-  $("lon").value = params.get("nearLon");
-  $("km").value = params.get("nearKm");
-  $("preset").value = `${$("lat").value},${$("lon").value}`;
+try {
+  const centre=sharedArea(params);
+  if(centre){
+    $("lat").value=centre.lat;
+    $("lon").value=centre.lon;
+    $("km").value=centre.km;
+    $("preset").value=centre.lat+","+centre.lon;
+  }
+  if (location.hash === "#nearby" || centre) search();
+} catch (error) {
+  for (const field of ["lat","lon","preset"]) $(field).value="";
+  $("status").textContent=error.message;
 }
-if (location.hash === "#nearby" || params.has("nearLat")) search();
 window.addEventListener("hashchange", () => {
   if (location.hash === "#nearby" && !area) search();
 });

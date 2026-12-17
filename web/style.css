@@ -174,3 +174,5 @@ dd { margin: 0 0 6px; }
   .nearby-layout { grid-template-columns: minmax(0, 1fr); }
   #nearby-map { max-width: 350px; }
 }
+.explore-names{width:100%;padding:.8rem 1rem;border-inline-start:4px solid #41634f;background:#eef1e3;color:#213a30;overflow-wrap:anywhere;margin:.9rem 0}
+.explore-names a{display:block;padding:.45rem 0;line-height:1.5;font-size:.96rem;font-weight:700;color:#224d3f;text-decoration:underline}
