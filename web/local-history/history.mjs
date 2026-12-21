@@ -18,6 +18,14 @@ if(typeof document!=='undefined'){
   const params=new URLSearchParams(location.search);let place=params.get('city')&&params.get('province')?{city:params.get('city'),province:params.get('province')}:null;
   const requested=params.get('q');if(requested!==null)query.value=requested;else if(place)query.value='';
   if(place){filter.hidden=false;filterName.textContent=`${place.city}, ${place.province}`;}
+  // Resolve the actual generated link instead of recreating the server's slug.
+  const key=(city,province)=>JSON.stringify([province,city].map(value=>normalize(value).trim().replace(/\s+/g,' ')));
+  const communities=new Map();
+  for(const region of document.querySelectorAll('#communities [data-province]')){
+    for(const a of region.querySelectorAll('li a')){
+      communities.set(key(a.textContent,region.dataset.province),a.href);
+    }
+  }
   let limit=25;
   const el=(tag,text)=>{const n=document.createElement(tag);n.textContent=text;return n};
   const render=(records,reset=true)=>{
@@ -31,6 +39,12 @@ if(typeof document!=='undefined'){
       const detail=[r.address,r.type,r.erected,r.organization].filter(Boolean).join(' · ');if(detail)article.append(el('p',detail));
       if(r.description){const summary=r.description.length>340?r.description.slice(0,337).replace(/\s+\S*$/,'')+'…':r.description;article.append(el('p',summary));}
       const a=el('a','Open source record');a.href=r.source_url;const links=el('p','');links.className='record-links';links.append(a);
+      const community=communities.get(key(r.city,r.province));
+      if(community){
+        const local=el('a','View in '+r.city+' records');
+        local.href=community+'#'+encodeURIComponent(r.id);
+        links.append(local);
+      }
       if(r.address && r.city && r.province){
         const map=el('a','Search address on OpenStreetMap');
         map.href='https://www.openstreetmap.org/search?'+new URLSearchParams({query:[r.address,r.city,r.province,'Canada'].join(', ')});

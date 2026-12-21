@@ -7,3 +7,11 @@ article:target{border-color:var(--teal);box-shadow:inset .3rem 0 #12675f}
 .record-links{display:flex;flex-wrap:wrap;gap:.3rem 1.2rem}
 .record-links a{padding:.35rem 0}
 @media(max-width:600px){h1{font-size:1.8rem}header{gap:.65rem 1rem}main{padding-top:1rem}article{padding:1rem}}
+
+#communities,.community-nav {margin:1rem 0;border:1px solid var(--edge);padding:.5rem 1rem;background:var(--panel)}
+#communities details {border-top:1px solid var(--edge)}
+#communities li {padding:.3rem 0;scroll-margin-top:5rem}
+#communities li:target {background:var(--lime)}
+.community-nav {display:flex;align-items:center;gap:.6rem 1.3rem;flex-wrap:wrap}
+.community-nav a:first-child {margin-right:auto}
+.community-nav a {padding:.3rem 0}

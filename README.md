@@ -16,6 +16,8 @@ The register workbook has no coordinates. The map uses only records matched to o
 
 Themes describe wording in the archive. They include evidence such as “company town,” “military,” and “archaeological remains.” A theme match does not establish present-day abandonment, physical condition, ownership, or permission to visit.
 
+The [memorial and plaque index](https://coolcode.ca/forgottenplaces/local-history/) includes a province and territory directory of communities with at least three saved records. These links work without JavaScript. Previous and next follow alphabetical order in the same province or territory. Search results can also open the matching record on its community page. Smaller collections are searchable in the full directory.
+
 ## Photo stories
 
 The [album](https://coolcode.ca/forgottenplaces/postcards/) lists the ten photographs, stories, authors, source files and reuse licences. Each individual story links to the corresponding Parks Canada register entry. The historical Halifax aerial appears with separate credit on the clock page. The photographs in `web/photos/` are WebP copies of Wikimedia Commons files. The originals retain their individual licences, which also apply to resized previews. The photographer links and licence URLs in `scripts/postcards.json` are the source inventory. The images are photographs of the places, taken at different dates, and are not necessarily contemporary with the events described.
